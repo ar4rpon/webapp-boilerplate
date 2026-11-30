@@ -1,0 +1,68 @@
+packages:
+  - .
+
+allowBuilds:
+  "@astryxdesign/core": false
+  "@swc/core": true
+  better-sqlite3: false
+  esbuild: true
+  sharp: true
+  workerd: true
+
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+  vitest: 5.1.2
+
+minimumReleaseAgeExclude:
+  - "@nkzw/*"
+  - "@void/*"
+  - "@voidzero-dev/*"
+  - void
+  - vite-plus
+  - "@oxlint/binding-android-arm-eabi@1.96.0"
+  - "@oxlint/binding-android-arm64@1.96.0"
+  - "@oxlint/binding-darwin-arm64@1.96.0"
+  - "@oxlint/binding-darwin-x64@1.96.0"
+  - "@oxlint/binding-freebsd-x64@1.96.0"
+  - "@oxlint/binding-linux-arm-gnueabihf@1.96.0"
+  - "@oxlint/binding-linux-arm-musleabihf@1.96.0"
+  - "@oxlint/binding-linux-arm64-gnu@1.96.0"
+  - "@oxlint/binding-linux-arm64-musl@1.96.0"
+  - "@oxlint/binding-linux-ppc64-gnu@1.96.0"
+  - "@oxlint/binding-linux-riscv64-gnu@1.96.0"
+  - "@oxlint/binding-linux-riscv64-musl@1.96.0"
+  - "@oxlint/binding-linux-s390x-gnu@1.96.0"
+  - "@oxlint/binding-linux-x64-gnu@1.96.0"
+  - "@oxlint/binding-linux-x64-musl@1.96.0"
+  - "@oxlint/binding-openharmony-arm64@1.96.0"
+  - "@oxlint/binding-win32-arm64-msvc@1.96.0"
+  - "@oxlint/binding-win32-ia32-msvc@1.96.0"
+  - "@oxlint/binding-win32-x64-msvc@1.96.0"
+  - oxlint@1.96.0
+
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - esbuild
+  - msgpackr-extract
+  - sharp
+  - workerd
+
+overrides:
+  "@vitest/browser-preview": 5.1.2
+  "@vitest/browser": 5.1.2
+  "@vitest/ui": 5.1.2
+  "@cloudflare/workers-types": 5.20261129.1
+  better-auth: 1.7.29
+  drizzle-orm: 0.45.4
+  kysely: 0.29.9
+  vite: "catalog:"
+  vitest: "catalog:"
+
+peerDependencyRules:
+  allowAny:
+    - vite
+    - vitest
+  allowedVersions:
+    vite: "*"
+    vitest: "*"

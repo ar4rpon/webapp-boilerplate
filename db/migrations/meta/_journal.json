@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796056787560,
+      "tag": "20261130163947_lame_randall_flagg",
+      "breakpoints": true
+    }
+  ]
+}
