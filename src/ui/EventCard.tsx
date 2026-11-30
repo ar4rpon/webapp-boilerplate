@@ -3,7 +3,7 @@ import { fbs } from 'fbtee';
 import { ArrowUpRight, CalendarDays, MapPin, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useView, type ViewRef, view } from 'react-fate';
-import type { Event, EventAttendee } from '../fate/views.ts';
+import type { Event, EventAttendee } from '../fate/types.ts';
 import formatLabel from '../lib/formatLabel.tsx';
 import { Badge } from '../ui/Badge.tsx';
 import Card from '../ui/Card.tsx';

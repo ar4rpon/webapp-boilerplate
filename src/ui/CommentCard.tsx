@@ -2,7 +2,7 @@ import Stack from '@nkzw/stack';
 import { useShared } from '@void/react';
 import { X } from 'lucide-react';
 import { useFateClient, useView, type ViewRef, view } from 'react-fate';
-import type { Comment } from '../fate/views.ts';
+import type { Comment } from '../fate/types.ts';
 import type { SharedData } from '../lib/shared.ts';
 import { Button } from './Button.tsx';
 import Link from './Link.tsx';

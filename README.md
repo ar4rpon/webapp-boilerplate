@@ -22,21 +22,19 @@ mise exec -- pnpm exec playwright install chromium
 pnpm dev
 ```
 
-http://localhost:6001/ で投稿一覧を開けます。投稿、カテゴリ、イベントの取得には fate を使っています。この PC の開発用 DB にはサンプルデータを投入済みです。ログイン画面で `alex@example.com` と `password-alex` を入力すると、サンプル利用者として操作できます。新しい環境でサンプルデータが必要な場合は `pnpm db:seed` を実行してください。このコマンドはローカル DB を初期化します。
+http://localhost:6001/ で投稿一覧を開けます。投稿、カテゴリ、イベントの取得には fate を使っています。ログイン画面で `alex@example.com` と `password-alex` を入力すると、サンプル利用者として操作できます。新しい環境でサンプルデータが必要な場合は `pnpm db:seed` を実行してください。このコマンドはローカル DB を初期化します。
 
-ログイン後、ヘッダーの Jobs からラベルを送信すると、Void の Hono ハンドラーが Valibot で入力を検証して Queue に送ります。コンシューマーは Drizzle で D1 に結果を書き込みます。画面には React Aria の入力欄とボタン、Astryx のステータス表示、Tailwind CSS を使っています。
+ログイン後、ヘッダーの Jobs でラベルを送信すると、fate の `job.submit` が Valibot で入力を検証します。所有者はサーバーがセッションから取得します。Queue のコンシューマーはメッセージを検証し、Drizzle を通じて D1 に結果を書き込みます。同じジョブ ID が再配信されても結果は 1 件です。
+
+画面は生成された fate クライアントを使って結果を読み取ります。完了したジョブの一覧と ID による取得は、どちらもログイン中の利用者に限定されます。新しく送るメッセージにはバージョン 1 を付け、移行前に送信されたバージョンなしのメッセージも受け付けます。
 
 ## 検証
 
 ```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm test:e2e
-pnpm build
+pnpm check
 ```
 
-Playwright はポート 6101 で開発サーバーを起動し、テスト利用者の登録、未認証リクエストと不正な入力の拒否、ジョブの送信から結果表示までを検証します。テスト利用者と結果はローカル D1 に保存されます。
+Git の作業ツリーを一時ディレクトリにコピーし、空のローカル D1 に SQL を適用します。Void と fate のコード生成、マイグレーションの生成差分、Biome、型検査、Vitest、Playwright、Workers 向けビルドを順に確認します。Playwright はポート 6101 を使います。GitHub Actions でも push とプルリクエストのたびに同じ検査が走ります。
 
 ## Cloudflare へのデプロイ
 

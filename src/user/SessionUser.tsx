@@ -1,4 +1,4 @@
-import type { UserRow } from '../../db/schema.ts';
+import type { UserRow } from '../fate/types.ts';
 
 export type SessionUser = Pick<UserRow, 'role' | 'id' | 'username'>;
 

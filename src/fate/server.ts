@@ -9,9 +9,10 @@ import {
 } from '@nkzw/fate/server';
 import { createDrizzleSourceAdapter, type DrizzleQueryExtra } from '@nkzw/fate/server/drizzle';
 import { like } from 'drizzle-orm';
-import { db, eq } from 'void/db';
+import type { InferOutput } from 'valibot';
+import * as v from 'valibot';
+import { db, eq, sql } from 'void/db';
 import { createVoidFateLive } from 'void-fate/server';
-import { z } from 'zod';
 import {
   type CommentItem,
   createCommentRecord,
@@ -22,9 +23,33 @@ import {
   unlikePostRecord,
 } from '../../db/queries.ts';
 import schema, { comment, user as userTable } from '../../db/schema.ts';
+import { SubmitJobInput } from '../job.ts';
 import { assertCanDeleteComment, getCommentDeleteFetchSelection } from './commentPermissions.ts';
 import { type AppContext, createContext } from './context.ts';
 import { commentDataView, type Post, postDataView, Root, userDataView } from './views.ts';
+
+const CommentAddInput = v.object({
+  content: v.pipe(v.string(), v.minLength(1, 'Content is required')),
+  postId: v.pipe(v.string(), v.minLength(1, 'Post id is required')),
+});
+const CommentDeleteInput = v.object({
+  id: v.pipe(v.string(), v.minLength(1, 'Comment id is required')),
+});
+const PostAddInput = v.object({
+  content: v.pipe(v.string(), v.minLength(1, 'Content is required')),
+  title: v.pipe(v.string(), v.minLength(1, 'Title is required')),
+});
+const PostLikeInput = v.object({
+  error: v.optional(v.picklist(['boundary', 'callSite'])),
+  id: v.pipe(v.string(), v.minLength(1, 'Post id is required.')),
+  slow: v.optional(v.boolean()),
+});
+const PostUnlikeInput = v.object({
+  id: v.pipe(v.string(), v.minLength(1, 'Post id is required.')),
+});
+const UserUpdateInput = v.object({
+  name: v.pipe(v.string(), v.trim(), v.minLength(2), v.maxLength(50)),
+});
 
 type ResolverOptions<Input> = {
   ctx: AppContext;
@@ -37,7 +62,12 @@ type ListResolverOptions = ResolverOptions<{
 }>;
 
 const source = createDrizzleSourceAdapter<AppContext>({
-  db,
+  db: ({ sessionUser }) => {
+    const ownedJobs = db
+      .$with('completed_job', {})
+      .as(sql`select * from main.completed_job where owner = ${sessionUser?.id ?? null}`);
+    return db.with(ownedJobs);
+  },
   schema,
   views: Root,
 });
@@ -105,16 +135,24 @@ export const fateServer = createFateServer({
   },
   live,
   mutations: {
+    'job.submit': {
+      type: 'CompletedJob',
+      input: SubmitJobInput,
+      resolve: async ({ ctx, input }: ResolverOptions<InferOutput<typeof SubmitJobInput>>) => {
+        const owner = requireUser(ctx).id;
+        const id = crypto.randomUUID();
+        const { queues } = await import('void/queues');
+        await queues.jobs.send({ version: 1, id, owner, label: input.label });
+        return { id };
+      },
+    },
     'comment.add': {
-      input: z.object({
-        content: z.string().min(1, 'Content is required'),
-        postId: z.string().min(1, 'Post id is required'),
-      }),
+      input: CommentAddInput,
       resolve: async ({
         ctx,
         input,
         select,
-      }: ResolverOptions<{ content: string; postId: string }>) => {
+      }: ResolverOptions<InferOutput<typeof CommentAddInput>>) => {
         const user = requireUser(ctx);
         const post = await source.resolveById({
           ctx,
@@ -170,10 +208,12 @@ export const fateServer = createFateServer({
       type: 'Comment',
     },
     'comment.delete': {
-      input: z.object({
-        id: z.string().min(1, 'Comment id is required'),
-      }),
-      resolve: async ({ ctx, input, select }: ResolverOptions<{ id: string }>) => {
+      input: CommentDeleteInput,
+      resolve: async ({
+        ctx,
+        input,
+        select,
+      }: ResolverOptions<InferOutput<typeof CommentDeleteInput>>) => {
         const plan = createSourcePlan({
           ctx,
           select,
@@ -229,15 +269,12 @@ export const fateServer = createFateServer({
       type: 'Comment',
     },
     'post.add': {
-      input: z.object({
-        content: z.string().min(1, 'Content is required'),
-        title: z.string().min(1, 'Title is required'),
-      }),
+      input: PostAddInput,
       resolve: async ({
         ctx,
         input,
         select,
-      }: ResolverOptions<{ content: string; title: string }>) => {
+      }: ResolverOptions<InferOutput<typeof PostAddInput>>) => {
         const user = requireUser(ctx);
         const postId = await createPostRecord({
           authorId: user.id,
@@ -267,16 +304,12 @@ export const fateServer = createFateServer({
       type: 'Post',
     },
     'post.like': {
-      input: z.object({
-        error: z.enum(['boundary', 'callSite']).optional(),
-        id: z.string().min(1, 'Post id is required.'),
-        slow: z.boolean().optional(),
-      }),
+      input: PostLikeInput,
       resolve: async ({
         ctx,
         input,
         select,
-      }: ResolverOptions<{ error?: 'boundary' | 'callSite'; id: string; slow?: boolean }>) => {
+      }: ResolverOptions<InferOutput<typeof PostLikeInput>>) => {
         if (input.slow) {
           await new Promise((resolve) => setTimeout(resolve, 2000));
         }
@@ -311,10 +344,12 @@ export const fateServer = createFateServer({
       type: 'Post',
     },
     'post.unlike': {
-      input: z.object({
-        id: z.string().min(1, 'Post id is required.'),
-      }),
-      resolve: async ({ ctx, input, select }: ResolverOptions<{ id: string }>) => {
+      input: PostUnlikeInput,
+      resolve: async ({
+        ctx,
+        input,
+        select,
+      }: ResolverOptions<InferOutput<typeof PostUnlikeInput>>) => {
         const updated = await unlikePostRecord(input.id);
         if (!updated) {
           throw new Error('Post not found.');
@@ -338,14 +373,12 @@ export const fateServer = createFateServer({
       type: 'Post',
     },
     'user.update': {
-      input: z.object({
-        name: z
-          .string()
-          .trim()
-          .min(2, 'Name must be at least 2 characters.')
-          .max(50, 'Name must be at most 32 characters.'),
-      }),
-      resolve: async ({ ctx, input, select }: ResolverOptions<{ name: string }>) => {
+      input: UserUpdateInput,
+      resolve: async ({
+        ctx,
+        input,
+        select,
+      }: ResolverOptions<InferOutput<typeof UserUpdateInput>>) => {
         const user = requireUser(ctx);
 
         await db

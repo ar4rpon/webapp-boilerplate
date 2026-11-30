@@ -6,7 +6,7 @@ import type {
   EventItem,
   PostItem,
 } from '../../db/queries.ts';
-import type { CategoryRow, TagRow, UserRow } from '../../db/schema.ts';
+import type { CategoryRow, completedJob, TagRow, UserRow } from '../../db/schema.ts';
 import type { AppContext } from './context.ts';
 
 export const userDataView = dataView<UserRow>('User')({
@@ -152,7 +152,13 @@ export type Event = Entity<
   }
 >;
 
+const completedJobView = dataView<typeof completedJob.$inferSelect>('CompletedJob')({
+  id: true,
+  label: true,
+});
+export type CompletedJob = Entity<typeof completedJobView, 'CompletedJob'>;
 export const Root = {
+  completedJobs: list(completedJobView),
   categories: list(categoryDataView, { orderBy: { createdAt: 'asc', id: 'asc' } }),
   commentSearch: {
     procedure: 'search',

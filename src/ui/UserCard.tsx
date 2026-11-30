@@ -3,7 +3,7 @@ import Stack, { VStack } from '@nkzw/stack';
 import { fbs } from 'fbtee';
 import { type ChangeEvent, useActionState, useState } from 'react';
 import { useFateClient, useView, type ViewRef, view } from 'react-fate';
-import type { User } from '../fate/server.ts';
+import type { User } from '../fate/types.ts';
 import { Button } from '../ui/Button.tsx';
 import Card from '../ui/Card.tsx';
 import AuthClient from '../user/AuthClient.tsx';

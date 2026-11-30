@@ -274,9 +274,6 @@ importers:
       void-fate:
         specifier: 2.2.6
         version: 2.2.6(6901ae0197c9fd90deebe6b56483508d)
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.9

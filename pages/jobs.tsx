@@ -3,13 +3,18 @@ import { Theme } from '@astryxdesign/core/theme';
 import { neutralTheme } from '@astryxdesign/theme-neutral/built';
 import { useEffect, useState } from 'react';
 import { Button, Input, Label, TextField } from 'react-aria-components';
-import * as v from 'valibot';
+import { useFateClient, view } from 'react-fate';
+import type { CompletedJob } from '../src/fate/types.ts';
+
+const JobView = view<CompletedJob>()({ label: true });
+
 import '@astryxdesign/theme-neutral/fonts.css';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/theme.css';
 
 export default function Jobs() {
+  const fate = useFateClient();
   const [label, setLabel] = useState('');
   const [status, setStatus] = useState('Ready');
   const [busy, setBusy] = useState(false);
@@ -18,27 +23,23 @@ export default function Jobs() {
   async function submit() {
     setBusy(true);
     try {
-      const response = await fetch('/api/jobs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label }),
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(v.parse(v.object({ error: v.string() }), payload).error);
-      const data = v.parse(v.object({ id: v.string() }), payload);
+      const submitted = await fate.mutations.job.submit({ input: { label }, select: { id: true } });
+      if (submitted.error) throw submitted.error;
+      const { id } = submitted.result;
       setStatus('Queued');
       for (let attempt = 0; attempt < 30; attempt++) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
-        const result = await fetch(`/api/jobs/${data.id}`);
-        if (result.ok) {
-          setStatus(
-            `Completed: ${v.parse(v.object({ label: v.string() }), await result.json()).label}`,
-          );
+        const { completedJob } = await fate.request(
+          { completedJob: { id, view: JobView } },
+          { mode: 'network-only' },
+        );
+        if (completedJob) {
+          const job = await fate.readView(JobView, completedJob);
+          setStatus(`Completed: ${job.data.label}`);
           return;
         }
-        if (result.status !== 404) throw new Error('Could not read job');
       }
-      setStatus(`Still waiting for job ${data.id}`);
+      setStatus(`Still waiting for job ${id}`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Request failed');
     } finally {

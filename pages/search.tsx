@@ -3,7 +3,7 @@ import { fbs } from 'fbtee';
 import { Suspense, useDeferredValue, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useRequest, useView, type ViewRef, view } from 'react-fate';
-import type { Comment, Post } from '../src/fate/views.ts';
+import type { Comment, Post } from '../src/fate/types.ts';
 import cx from '../src/lib/cx.tsx';
 import Card from '../src/ui/Card.tsx';
 import CommentCard, { CommentView } from '../src/ui/CommentCard.tsx';

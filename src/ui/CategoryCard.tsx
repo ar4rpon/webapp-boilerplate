@@ -1,6 +1,6 @@
 import Stack, { VStack } from '@nkzw/stack';
 import { useView, type ViewRef, view } from 'react-fate';
-import type { Category, Post } from '../fate/views.ts';
+import type { Category, Post } from '../fate/types.ts';
 import { Badge } from '../ui/Badge.tsx';
 import Card from '../ui/Card.tsx';
 import TagBadge, { TagView } from '../ui/TagBadge.tsx';

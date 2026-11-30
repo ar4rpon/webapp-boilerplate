@@ -22,7 +22,7 @@ import {
   type ViewRef,
   view,
 } from 'react-fate';
-import type { Category, Comment as InlineComment, Post } from '../fate/server.ts';
+import type { Category, Comment as InlineComment, Post } from '../fate/types.ts';
 import type { SharedData } from '../lib/shared.ts';
 import { Button } from '../ui/Button.tsx';
 import Card from '../ui/Card.tsx';

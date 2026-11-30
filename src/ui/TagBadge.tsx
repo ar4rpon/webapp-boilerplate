@@ -1,5 +1,5 @@
 import { useView, type ViewRef, view } from 'react-fate';
-import type { Tag } from '../fate/server.ts';
+import type { Tag } from '../fate/types.ts';
 import { Badge } from './Badge.tsx';
 
 export const TagView = view<Tag>()({
